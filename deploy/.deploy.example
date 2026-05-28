@@ -1,0 +1,10 @@
+DEPLOY_HOST=92.242.61.6
+DEPLOY_USER=root
+DEPLOY_SSH_PASSWORD=your-root-password
+DEPLOY_HOST_KEY=ssh-ed25519 255 SHA256:2KmTJY/psePZrCJz3izXU1YZEBUqVX3eFtIoECg4V84
+DEPLOY_REMOTE_DIR=/opt/garpium
+
+# REG.RU DNS API (optional, for npm run setup:dns)
+# Enable at https://www.reg.ru/user/account/#/settings/api/
+# REGRU_USERNAME=your-reg-ru-login
+# REGRU_PASSWORD=your-reg-ru-password-or-api-key

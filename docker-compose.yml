@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: garpium-postgres
+    restart: unless-stopped
+    ports:
+      - "55432:5432"
+    environment:
+      POSTGRES_USER: garpium
+      POSTGRES_PASSWORD: garpium_dev
+      POSTGRES_DB: garpium
+    volumes:
+      - garpium_pg_data:/var/lib/postgresql/data
+
+volumes:
+  garpium_pg_data:

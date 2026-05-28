@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GARPIUM
 
-## Getting Started
+Corporate web platform for GARPIUM studio: marketing website, lead generation, basic CRM, and a foundation for CMS, blog, cabinet, projects, documents, and notifications.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 App Router + React + TypeScript
+- Tailwind CSS v4
+- PostgreSQL + Prisma
+- Auth.js
+
+## Local setup
 
 ```bash
+cp .env.example .env
+npm install
+docker compose up -d
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Seed admin
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- URL: `http://localhost:3000/admin/login`
+- Email: `admin@garpium.ru`
+- Password: `admin123456`
 
-## Learn More
+## Seed client
 
-To learn more about Next.js, take a look at the following resources:
+- URL: `http://localhost:3000/cabinet/login`
+- Email: `client@garpium.ru`
+- Password: `client123456`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Override with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+- `npm run dev` — start local dev server with webpack (Turbopack currently panics on this Windows path with Cyrillic characters).
+- `npm run build` — generate Prisma client and build Next.js with webpack.
+- `npm run lint` — run ESLint.
+- `npm run db:migrate` — apply Prisma migrations in dev.
+- `npm run db:seed` — seed admin, services, cases, site settings.
+- `npm run db:studio` — open Prisma Studio.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Documentation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- RU docs: `docs/ru/README.md`
+- EN docs: `docs/en/README.md`
+- Implementation plan: `docs/ru/spec/implementation-plan.md`
+
+Update docs and `CHANGELOG.md` on every meaningful project change.

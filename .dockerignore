@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+deploy/.env.production
+*.log
+npm-debug.log*
+.DS_Store
+coverage
+.cursor
+docs
+README.md
+CHANGELOG.md
+AGENTS.md
+CLAUDE.md
