@@ -62,7 +62,7 @@ const WHEEL_CONTENT_DELAY_MOBILE_MS = 160;
 const WHEEL_TEXT_STAGGER_MOBILE_MS = 60;
 const WHEEL_TEXT_RISE_MOBILE_MS = 340;
 const WHEEL_STEP_THRESHOLD = 72;
-const WHEEL_STEP_THRESHOLD_TOUCH = 96;
+const WHEEL_STEP_THRESHOLD_TOUCH = 56;
 const PIN_SCROLL_LOCK_TOLERANCE_PX = 8;
 const PIN_MOMENTUM_LOCK_MS = 900;
 const PIN_MOMENTUM_LOCK_TOUCH_MS = 1800;
@@ -508,6 +508,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
   const wasPinEngagedRef = useRef(false);
   const prevScrollYRef = useRef(0);
   const wheelEnabledRef = useRef(true);
+  const pauseAnchorTopRef = useRef<number | null>(null);
   const contentDelayMsRef = useRef(WHEEL_CONTENT_DELAY_MS);
   const [contentIndex, setContentIndex] = useState(0);
   const [modalService, setModalService] = useState<ServiceTimelineItem | null>(null);
@@ -549,18 +550,21 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
   }, [isWheelEnabled]);
 
   useLayoutEffect(() => {
-    if (isWheelEnabled) return;
+    if (isWheelEnabled) {
+      pauseAnchorTopRef.current = null;
+      return;
+    }
 
     const pin = pinRef.current;
-    if (!pin) return;
+    const anchorTop = pauseAnchorTopRef.current;
+    if (!pin || anchorTop === null) return;
 
-    const stickyTop = readStickyTopPx();
-    const pinTop = getPinDocumentTop(pin);
-    const targetScroll = Math.max(0, pinTop - stickyTop);
-
-    if (Math.abs(window.scrollY - targetScroll) > 2) {
-      window.scrollTo({ top: targetScroll, behavior: "auto" });
+    const delta = pin.getBoundingClientRect().top - anchorTop;
+    if (Math.abs(delta) > 1) {
+      window.scrollTo({ top: window.scrollY + delta, behavior: "auto" });
     }
+
+    pauseAnchorTopRef.current = null;
   }, [isWheelEnabled]);
 
   const clampPinScrollPosition = useCallback((pin?: HTMLElement) => {
@@ -596,6 +600,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
     momentumLockUntilRef.current = 0;
     suppressPinSyncRef.current = false;
     isAnimatingRef.current = false;
+    wasPinEngagedRef.current = false;
     cancelAnimationFrame(motionRafRef.current);
 
     const pin = pinRef.current;
@@ -604,7 +609,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
     const { scrollStart } = getPinScrollBounds(pin);
     window.scrollTo({
       top: direction === "down" ? getAfterPinScrollTop(pin) : scrollStart - 2,
-      behavior: "auto",
+      behavior: "smooth",
     });
   }, []);
 
@@ -619,6 +624,8 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
   }, []);
 
   const disableWheel = useCallback(() => {
+    const pin = pinRef.current;
+    pauseAnchorTopRef.current = pin?.getBoundingClientRect().top ?? null;
     wheelEnabledRef.current = false;
     clearWheelLocks();
     cancelAnimationFrame(motionRafRef.current);
@@ -850,13 +857,8 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
 
       const pinEngaged = isPinEngaged(pin);
 
-      if (!isDesktopRef.current && pinEngaged) {
-        if (!wasPinEngagedRef.current) {
-          handleTouchPinEngage(pin);
-        } else {
-          clampPinScrollPosition(pin);
-        }
-
+      if (!isDesktopRef.current && pinEngaged && !wasPinEngagedRef.current) {
+        handleTouchPinEngage(pin);
         wasPinEngagedRef.current = true;
         return;
       }
@@ -883,10 +885,12 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
 
         if (Math.abs(drift) > PIN_SCROLL_LOCK_TOLERANCE_PX) {
           if (currentIndex >= maxIndex && drift > 0) {
+            releasePinScroll("down");
             return;
           }
 
           if (currentIndex <= 0 && drift < 0) {
+            releasePinScroll("up");
             return;
           }
 
@@ -915,6 +919,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
     isPinBypassed,
     lockPinMomentum,
     maxIndex,
+    releasePinScroll,
     runPinStep,
     snapToIndex,
   ]);
@@ -1039,7 +1044,16 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
       if (wheelEnabledRef.current && !isDesktopRef.current && !modalOpenRef.current && !pinReleasedRef.current && !isPinBypassed()) {
         const pin = pinRef.current;
         if (pin && isPinEngaged(pin)) {
-          clampPinScrollPosition(pin);
+          const lockIndex = pinScrollLockIndexRef.current;
+          const lockedTop = getPinScrollTopForIndex(pin, lockIndex, maxIndex);
+          const shouldClamp =
+            performance.now() < momentumLockUntilRef.current ||
+            isAnimatingRef.current ||
+            suppressPinSyncRef.current;
+
+          if (shouldClamp && Math.abs(window.scrollY - lockedTop) > PIN_SCROLL_LOCK_TOLERANCE_PX) {
+            window.scrollTo({ top: lockedTop, behavior: "auto" });
+          }
         }
       }
       rafId = requestAnimationFrame(guardScroll);
@@ -1085,17 +1099,13 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
     );
 
     const canLeavePin = (direction: "up" | "down") => {
-      const pin = pinRef.current;
-      if (!pin) return true;
-
-      const { scrollStart, scrollEnd } = getPinScrollBounds(pin);
       const currentIndex = activeIndexRef.current;
 
       if (direction === "up") {
-        return currentIndex <= 0 || window.scrollY <= scrollStart + 4;
+        return currentIndex <= 0;
       }
 
-      return currentIndex >= maxIndex || window.scrollY >= scrollEnd - 4;
+      return currentIndex >= maxIndex;
     };
 
     const leavePin = (direction: "up" | "down") => {
@@ -1203,6 +1213,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
       touchAccum = 0;
       touchStepConsumed = true;
       stepToIndex(direction as 1 | -1);
+      touchLastY = touchY;
     };
 
     const onTouchEnd = () => {
