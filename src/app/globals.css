@@ -1361,30 +1361,8 @@ body {
 .services-wheel-pin--scroll-free .services-wheel-pin__sticky {
   position: relative;
   top: auto;
-  min-height: max(34rem, calc(100vh - var(--marketing-header-offset, 4.5rem)));
+  min-height: calc(100vh - var(--marketing-header-offset, 4.5rem));
   height: auto;
-  padding-block: clamp(1.25rem, 3vw, 2rem);
-  touch-action: pan-y;
-}
-
-.services-wheel-pin--scroll-free .services-wheel {
-  min-height: auto;
-}
-
-.services-wheel-pin--scroll-free .services-wheel__viewport {
-  position: relative;
-  inset: auto;
-}
-
-.services-wheel-pin--scroll-free .services-wheel__content {
-  height: auto;
-}
-
-.services-wheel-pin--scroll-free .services-wheel__content-stack {
-  position: relative;
-  inset: auto;
-  height: auto;
-  min-height: auto;
 }
 
 .services-wheel {
@@ -2402,12 +2380,7 @@ body {
   }
 
   .services-wheel-pin__sticky {
-    touch-action: none;
-  }
-
-  .services-wheel-pin--scroll-free .services-wheel__content-stack {
-    height: auto;
-    min-height: auto;
+    touch-action: pan-y;
   }
 
   .services-wheel__more-btn,

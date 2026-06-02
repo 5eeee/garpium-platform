@@ -508,7 +508,6 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
   const wasPinEngagedRef = useRef(false);
   const prevScrollYRef = useRef(0);
   const wheelEnabledRef = useRef(true);
-  const pauseAnchorTopRef = useRef<number | null>(null);
   const contentDelayMsRef = useRef(WHEEL_CONTENT_DELAY_MS);
   const [contentIndex, setContentIndex] = useState(0);
   const [modalService, setModalService] = useState<ServiceTimelineItem | null>(null);
@@ -547,24 +546,6 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
 
   useEffect(() => {
     wheelEnabledRef.current = isWheelEnabled;
-  }, [isWheelEnabled]);
-
-  useLayoutEffect(() => {
-    if (isWheelEnabled) {
-      pauseAnchorTopRef.current = null;
-      return;
-    }
-
-    const pin = pinRef.current;
-    const anchorTop = pauseAnchorTopRef.current;
-    if (!pin || anchorTop === null) return;
-
-    const delta = pin.getBoundingClientRect().top - anchorTop;
-    if (Math.abs(delta) > 1) {
-      window.scrollTo({ top: window.scrollY + delta, behavior: "auto" });
-    }
-
-    pauseAnchorTopRef.current = null;
   }, [isWheelEnabled]);
 
   const clampPinScrollPosition = useCallback((pin?: HTMLElement) => {
@@ -624,8 +605,6 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
   }, []);
 
   const disableWheel = useCallback(() => {
-    const pin = pinRef.current;
-    pauseAnchorTopRef.current = pin?.getBoundingClientRect().top ?? null;
     wheelEnabledRef.current = false;
     clearWheelLocks();
     cancelAnimationFrame(motionRafRef.current);
@@ -885,12 +864,10 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
 
         if (Math.abs(drift) > PIN_SCROLL_LOCK_TOLERANCE_PX) {
           if (currentIndex >= maxIndex && drift > 0) {
-            releasePinScroll("down");
             return;
           }
 
           if (currentIndex <= 0 && drift < 0) {
-            releasePinScroll("up");
             return;
           }
 
@@ -919,7 +896,6 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
     isPinBypassed,
     lockPinMomentum,
     maxIndex,
-    releasePinScroll,
     runPinStep,
     snapToIndex,
   ]);
@@ -1254,7 +1230,7 @@ export function ServicesMobileWheel({ services }: ServicesMobileWheelProps) {
       <div
         ref={pinRef}
         className={cn("services-wheel-pin", !isWheelEnabled && "services-wheel-pin--scroll-free")}
-        style={{ ["--wheel-item-count" as string]: String(itemCount) }}
+        style={{ ["--wheel-item-count" as string]: String(isWheelEnabled ? itemCount : 1) }}
       >
         <div className="services-wheel-pin__sticky">
           <div className="services-wheel">
