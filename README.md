@@ -1,6 +1,8 @@
 # GARPIUM
 
-Corporate web platform for GARPIUM studio: marketing website, lead generation, basic CRM, and a foundation for CMS, blog, cabinet, projects, documents, and notifications.
+> **Полная техническая документация:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · **GitHub:** [github.com/5eeee/garpium-platform](https://github.com/5eeee/garpium-platform)
+
+Corporate web platform for GARPIUM studio
 
 ## Stack
 
