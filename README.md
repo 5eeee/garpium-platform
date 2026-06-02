@@ -1,6 +1,6 @@
 # GARPIUM
 
-> **Полная техническая документация:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · **GitHub:** [github.com/5eeee/garpium-platform](https://github.com/5eeee/garpium-platform)
+> **Прод:** https://garpium.com/ · **GitHub:** [github.com/5eeee/garpium-platform](https://github.com/5eeee/garpium-platform)
 
 Corporate web platform for GARPIUM studio
 
